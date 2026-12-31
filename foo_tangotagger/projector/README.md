@@ -96,8 +96,13 @@ The macOS app needs Xcode or its command line tools:
     make -C macos_tangoprojector
 
 puts `TangoProjector.app`, for Intel and Apple silicon, in
-`macos_tangoprojector/build/`. It is not notarised: on another Mac, macOS blocks
-the first start until it is allowed in System Settings > Privacy & Security.
+`macos_tangoprojector/build/`, for this Mac. To give it to others,
+
+    scripts/build_release_macos.sh
+
+signs, notarizes and puts a zip in `dist/`; `--help` lists the variables it needs.
+Without them the zip is not notarized, and on another Mac macOS blocks the first
+start until it is allowed in System Settings > Privacy & Security.
 macOS 15 and later also asks to allow the local network.
 
 The Android app needs the Android SDK, its folder in `ANDROID_HOME`, and Java 17
