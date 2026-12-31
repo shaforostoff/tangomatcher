@@ -1,7 +1,7 @@
 #pragma once
 
 // Draws the scene with Direct2D: the picture or the lyrics, then the
-// orchestra, the cantor and the tandas under it. A new scene fades in over the
+// orchestra, the cantor and the tandas under it, or above it. A new scene fades in over the
 // old one. Lyrics too long to be read at a size that fits scroll by with the
 // track.
 
@@ -40,6 +40,8 @@ namespace tangoprojector
 			com<ID2D1Bitmap> bitmap;           //!< at the size it is shown
 			D2D1_SIZE_F fitted_to{ 0, 0 };     //!< the room bitmap or columns were made for
 
+			bool text_on_top = false;
+
 			std::vector<std::wstring> lyrics;  //!< lines; empty for none
 			std::size_t column_break = 0;
 			std::vector<com<IDWriteTextLayout>> columns;
@@ -51,7 +53,7 @@ namespace tangoprojector
 
 		void next(scene s);
 		void draw(scene & s, D2D1_SIZE_F size);
-		float draw_line(const std::wstring & text, float font, float bottom, D2D1_SIZE_F size, ID2D1Brush * brush, bool is_tandas);
+		float draw_line(const std::wstring & text, float font, float y, bool down, D2D1_SIZE_F size, ID2D1Brush * brush, bool is_tandas);
 		void draw_picture(scene & s, D2D1_RECT_F room);
 		void draw_lyrics(scene & s, D2D1_RECT_F room, float unit);
 		void lay_out_lyrics(scene & s, float width, float height, float unit);

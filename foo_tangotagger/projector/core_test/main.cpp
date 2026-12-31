@@ -134,9 +134,9 @@ static void test_pictures()
 
 static void test_state()
 {
-	const state s{ "Juan \"D'Arienzo\" \\ \n", "Alberto Podest\xC3\xA1", "TTV", "/picture/1", "uno\ndos\n\ntres", 12.5, 165.25, true };
+	const state s{ "Juan \"D'Arienzo\" \\ \n", "Alberto Podest\xC3\xA1", "TTV", "/picture/1", "uno\ndos\n\ntres", 12.5, 165.25, true, true };
 	state r;
-	check("round trip", from_json(to_json(s), r) && r.same_scene(s) && r.position == 12.5 && r.length == 165.25 && r.playing ? "same" : "different", "same");
+	check("round trip", from_json(to_json(s), r) && r.same_scene(s) && r.position == 12.5 && r.length == 165.25 && r.playing && r.text_on_top ? "same" : "different", "same");
 	check("unknown fields", from_json("{ \"x\": 1.5, \"orchestra\" : \"\\u00c1\\ud83c\\udfb5\", \"y\": null }", r) ? r.orchestra : "rejected",
 	      "\xC3\x81\xF0\x9F\x8E\xB5");
 	for (const char * bad : { "", "{", "[]", "{\"a\"}", "{\"a\":\"\\u12\"}", "{\"a\":\"b\"" })

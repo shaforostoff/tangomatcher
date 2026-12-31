@@ -1,5 +1,5 @@
 // The plugin's server with a made-up milonga instead of foobar2000, for working
-// on a screen: demo_server <folder of pictures> [seconds a track] [network]
+// on a screen: demo_server <folder of pictures> [seconds a track] [network] [top]
 // Every third track comes with lyrics, some of them long.
 
 #include <chrono>
@@ -20,7 +20,7 @@ using namespace tangoprojector;
 
 int main(int argc, char ** argv)
 {
-	if (argc < 2) { std::puts("demo_server <folder of pictures> [seconds a track] [network]"); return 1; }
+	if (argc < 2) { std::puts("demo_server <folder of pictures> [seconds a track] [network] [top]"); return 1; }
 	const int seconds = argc > 2 ? std::atoi(argv[2]) : 5;
 	std::vector<std::filesystem::path> files;
 	std::vector<std::string> names;
@@ -30,8 +30,15 @@ int main(int argc, char ** argv)
 		names.push_back(e.path().stem().u8string());
 	}
 
+	bool network = false, top = false;
+	for (int i = 3; i < argc; i++)
+	{
+		network = network || std::string(argv[i]) == "network";
+		top = top || std::string(argv[i]) == "top";
+	}
+
 	server s(web_page);
-	const std::string problem = s.start(default_port, argc > 3);
+	const std::string problem = s.start(default_port, network);
 	if (!problem.empty()) { std::puts(problem.c_str()); return 1; }
 	std::printf("http://127.0.0.1:%d\n", s.port());
 	for (const std::string & a : local_addresses()) std::printf("http://%s:%d\n", a.c_str(), s.port());
@@ -66,7 +73,7 @@ int main(int argc, char ** argv)
 					lyrics += v > 1 ? "\n\n" : "";
 					for (int l = 1; l <= 5; l++) lyrics += (l > 1 ? "\n" : "") + std::string("Verso ") + std::to_string(v) + ", l\xC3\xADnea " + std::to_string(l) + " de esta letra";
 				}
-			s.publish({ p.orchestra, p.cantor, tandas.letters(), "", lyrics, 0, double(seconds), true }, picture);
+			s.publish({ p.orchestra, p.cantor, tandas.letters(), "", lyrics, 0, double(seconds), true, top }, picture);
 			std::this_thread::sleep_for(std::chrono::seconds(seconds));
 			for (int k = 0; k < tanda_history::tanda_seconds; k++) tandas.second(++now);
 			tandas.track(0, now);

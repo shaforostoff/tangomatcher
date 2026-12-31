@@ -67,6 +67,9 @@ nobody has checked who owns the pictures.
 **Show cover art** in the same menu shows the track's front cover instead, and the
 orchestra's picture when it has none.
 
+**Text on top** in the same menu puts the names and the tandas above the picture or
+the lyrics on every screen, to be seen over the dancers.
+
 ## Lyrics
 
 **Show lyrics** shows the Spanish lyrics in place of the picture, in one or two
@@ -117,18 +120,19 @@ installation, and an APK from another computer does not update it.
 
 ## Writing another screen
 
-`demo_server <images folder> [seconds a track]` plays a made-up milonga without
+`demo_server <images folder> [seconds a track] [top]` plays a made-up milonga without
 foobar2000. The protocol is plain HTTP on port 1945:
 
 - `GET /events` stays open and sends Server-Sent Events: the whole state on
   connecting and on every change, and `event: ping` every 15 seconds.
 
-      data: {"orchestra":"Carlos di Sarli","cantor":"Roberto Rufino","tandas":"TTV","picture":"/picture/5dbd02f3326d6c37","lyrics":"","position":12.400,"length":165.000,"playing":true}
+      data: {"orchestra":"Carlos di Sarli","cantor":"Roberto Rufino","tandas":"TTV","picture":"/picture/5dbd02f3326d6c37","lyrics":"","position":12.400,"length":165.000,"playing":true,"text_on_top":false}
 
   The current tanda is the last letter. `cantor` is empty for an instrumental.
   `lyrics`, when not empty, is to be shown instead of the picture. `position` is
   the track's when sent, in seconds; count on from there while `playing`. A
   message that changes only these three is a pause or a seek, not a new scene.
+  `text_on_top`: the text goes above the picture or the lyrics, not under.
   Ignore fields you do not know. Reconnect after 40 seconds of silence, and keep
   the last scene meanwhile.
 - `GET /picture/<id>`: JPEG, PNG, GIF, BMP or WebP. An id never changes meaning.

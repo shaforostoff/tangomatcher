@@ -4,7 +4,7 @@ import Foundation
 
 struct State {
     var orchestra = "", cantor = "", tandas = "", picture = "", lyrics = ""
-    var position = 0.0, length = 0.0, playing = false
+    var position = 0.0, length = 0.0, playing = false, textOnTop = false
     var received = Date()   // when `position` was right
 
     init?(json: String) {
@@ -17,11 +17,13 @@ struct State {
         position = o["position"] as? Double ?? 0
         length = o["length"] as? Double ?? 0
         playing = o["playing"] as? Bool ?? false
+        textOnTop = o["text_on_top"] as? Bool ?? false
     }
 
     /// Looks the same, apart from where the track is.
     func sameScene(as o: State) -> Bool {
         orchestra == o.orchestra && cantor == o.cantor && tandas == o.tandas && picture == o.picture && lyrics == o.lyrics
+            && textOnTop == o.textOnTop
     }
 }
 

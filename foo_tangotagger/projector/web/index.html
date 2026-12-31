@@ -13,6 +13,9 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 .scene { position: fixed; inset: 0; display: flex; flex-direction: column; background: #000;
 	opacity: 0; transition: opacity .7s; padding: 3vmin 3vmin 2vmin; box-sizing: border-box; }
 .scene.on { opacity: 1; }
+.scene.top { flex-direction: column-reverse; padding: 2vmin 3vmin 3vmin; }
+.scene.top .picture { margin: 1.5vmin 0 0; }
+.scene.top .lyrics { margin: 2vmin 0 0; }
 .picture { flex: 1; min-height: 0; background: center / contain no-repeat; margin-bottom: 1.5vmin; }
 .lyrics { flex: 1; min-height: 0; overflow: hidden; margin-bottom: 2vmin; display: flex; gap: 8vmin;
 	justify-content: center; align-items: center; color: #d8d0c0; font-family: Georgia, "Times New Roman", serif; line-height: 1.25; }
@@ -66,13 +69,13 @@ function line(parent, name, text) {
 
 async function show(state) {
 	clock = { position: state.position, length: state.length, playing: state.playing, at: performance.now() };
-	const key = JSON.stringify([state.orchestra, state.cantor, state.tandas, state.picture, state.lyrics]);
+	const key = JSON.stringify([state.orchestra, state.cantor, state.tandas, state.picture, state.lyrics, state.text_on_top]);
 	if (key === shown) return;
 	shown = key;
 	const mine = ++turn;
 
 	const scene = document.createElement('div');
-	scene.className = 'scene';
+	scene.className = state.text_on_top ? 'scene top' : 'scene';
 	const words = state.lyrics ? line(scene, 'lyrics', '') : null;
 	const picture = words ? null : line(scene, 'picture', '');
 	if (picture && state.picture) {

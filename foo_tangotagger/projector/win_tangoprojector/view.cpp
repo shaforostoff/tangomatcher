@@ -81,6 +81,7 @@ namespace tangoprojector
 		m_state = s;
 		scene n;
 		set_clock(n);
+		n.text_on_top = s.text_on_top;
 		n.orchestra = to_wide(s.orchestra);
 		n.cantor = to_wide(s.cantor);
 		n.tandas = to_wide(s.tandas);
@@ -264,11 +265,11 @@ namespace tangoprojector
 		}
 	}
 
-	//! One centred line, shrunk if it is too wide, its bottom at `bottom`.
-	//! Returns its top.
-	float view::draw_line(const std::wstring & text, float font, float bottom, D2D1_SIZE_F size, ID2D1Brush * brush, bool is_tandas)
+	//! One centred line, shrunk if it is too wide: down from `y`, or up from it.
+	//! Returns where the next one goes.
+	float view::draw_line(const std::wstring & text, float font, float y, bool down, D2D1_SIZE_F size, ID2D1Brush * brush, bool is_tandas)
 	{
-		if (text.empty()) return bottom;
+		if (text.empty()) return y;
 		com<IDWriteTextFormat> format;
 		com<IDWriteTextLayout> layout;
 		DWRITE_TEXT_METRICS m{};
@@ -276,9 +277,9 @@ namespace tangoprojector
 		for (int attempt = 0; attempt < 2; attempt++)
 		{
 			if (FAILED(m_dwrite->CreateTextFormat(is_tandas ? L"Segoe UI" : L"Georgia", nullptr, DWRITE_FONT_WEIGHT_NORMAL,
-				DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, font, L"", &format))) return bottom;
+				DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, font, L"", &format))) return y;
 			format->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
-			if (FAILED(m_dwrite->CreateTextLayout(text.data(), static_cast<UINT32>(text.size()), format.Get(), 0, 0, &layout))) return bottom;
+			if (FAILED(m_dwrite->CreateTextLayout(text.data(), static_cast<UINT32>(text.size()), format.Get(), 0, 0, &layout))) return y;
 			if (is_tandas)
 			{
 				const DWRITE_TEXT_RANGE last{ static_cast<UINT32>(text.size() - 1), 1 };
@@ -289,9 +290,9 @@ namespace tangoprojector
 			if (m.widthIncludingTrailingWhitespace <= room) break;
 			font *= room / m.widthIncludingTrailingWhitespace;
 		}
-		const float top = bottom - m.height;
+		const float top = down ? y : y - m.height;
 		m_target->DrawTextLayout(D2D1::Point2F((size.width - m.widthIncludingTrailingWhitespace) / 2, top), layout.Get(), brush);
-		return top;
+		return down ? y + m.height : top;
 	}
 
 	void view::draw(scene & s, D2D1_SIZE_F size)
@@ -301,24 +302,29 @@ namespace tangoprojector
 		const float unit = (std::min)(size.width, size.height) / 100;
 		if (!s.message.empty())
 		{
-			draw_line(s.message, 4 * unit, size.height / 2 + 3 * unit, size, m_dim.Get(), false);
+			draw_line(s.message, 4 * unit, size.height / 2 + 3 * unit, false, size, m_dim.Get(), false);
 			return;
 		}
 		std::wstring tandas;
 		for (const wchar_t c : s.tandas) { if (!tandas.empty()) tandas += L"\x2002"; tandas += c; }
-		float bottom = size.height - 2 * unit;
-		if (!s.lyrics.empty())
-		{
-			// One line for the names, to leave the room to the lyrics.
-			bottom = draw_line(tandas, 4 * unit, bottom, size, m_dim.Get(), true);
-			bottom = draw_line(s.cantor.empty() ? s.orchestra : s.orchestra + L" \x00b7 " + s.cantor, 5 * unit, bottom, size, m_bright.Get(), false);
-			draw_lyrics(s, D2D1::RectF(3 * unit, 3 * unit, size.width - 3 * unit, bottom - 2 * unit), unit);
-			return;
-		}
-		bottom = draw_line(tandas, 5 * unit, bottom, size, m_dim.Get(), true);
-		bottom = draw_line(s.cantor, 5.5f * unit, bottom, size, m_soft.Get(), false);
-		bottom = draw_line(s.orchestra, 8 * unit, bottom, size, m_bright.Get(), false);
-		draw_picture(s, D2D1::RectF(3 * unit, 3 * unit, size.width - 3 * unit, bottom - 1.5f * unit));
+		struct line { std::wstring text; float font; ID2D1Brush * brush; bool is_tandas; };
+		std::vector<line> lines;
+		const bool lyrics = !s.lyrics.empty();
+		if (lyrics)   // one line for the names, to leave the room to the lyrics
+			lines = { { s.cantor.empty() ? s.orchestra : s.orchestra + L" \x00b7 " + s.cantor, 5, m_bright.Get(), false },
+				{ tandas, 4, m_dim.Get(), true } };
+		else
+			lines = { { s.orchestra, 8, m_bright.Get(), false }, { s.cantor, 5.5f, m_soft.Get(), false }, { tandas, 5, m_dim.Get(), true } };
+		if (!s.text_on_top) std::reverse(lines.begin(), lines.end());
+
+		float y = s.text_on_top ? 2 * unit : size.height - 2 * unit;
+		for (const line & l : lines) y = draw_line(l.text, l.font * unit, y, s.text_on_top, size, l.brush, l.is_tandas);
+
+		const float gap = (lyrics ? 2 : 1.5f) * unit;
+		const D2D1_RECT_F room = s.text_on_top ? D2D1::RectF(3 * unit, y + gap, size.width - 3 * unit, size.height - 3 * unit)
+			: D2D1::RectF(3 * unit, 3 * unit, size.width - 3 * unit, y - gap);
+		if (lyrics) draw_lyrics(s, room, unit);
+		else draw_picture(s, room);
 	}
 
 	bool view::paint()

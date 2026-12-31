@@ -78,6 +78,7 @@ namespace tangoprojector
 
 	cfg_bool cfg_enabled(guid_with(0x10), false);
 	cfg_bool cfg_network(guid_with(0x11), false);
+	cfg_bool cfg_text_on_top(guid_with(0x14), false);
 	cfg_int cfg_show(guid_with(0x12), static_cast<int>(show_what::picture));
 
 	engine::engine() : m_server(web_page)
@@ -175,6 +176,7 @@ namespace tangoprojector
 	{
 		m_shown.tandas = m_tandas.letters();
 		m_shown.position = m_position;
+		m_shown.text_on_top = cfg_text_on_top;
 		m_shown.playing = m_letter != 0 && !playback_control::get()->is_paused();
 		auto j = std::make_unique<job>();
 		j->s = m_shown;

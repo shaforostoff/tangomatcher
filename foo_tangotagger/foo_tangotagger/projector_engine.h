@@ -60,6 +60,6 @@ namespace tangoprojector
 		abort_callback_impl m_abort;
 	};
 
-	extern cfg_bool cfg_enabled, cfg_network;
+	extern cfg_bool cfg_enabled, cfg_network, cfg_text_on_top;
 	extern cfg_int cfg_show;
 }

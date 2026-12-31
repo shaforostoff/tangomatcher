@@ -9,7 +9,7 @@ import org.json.JSONObject;
 final class State {
     final String orchestra, cantor, tandas, picture, lyrics;
     final double length;
-    final boolean playing;
+    final boolean playing, textOnTop;
     private final double position;
     private final long received = SystemClock.elapsedRealtime();   // when `position` was right
 
@@ -23,6 +23,7 @@ final class State {
         position = o.optDouble("position", 0);
         length = o.optDouble("length", 0);
         playing = o.optBoolean("playing");
+        textOnTop = o.optBoolean("text_on_top");
     }
 
     /** Where the track is now, in seconds. */
@@ -33,6 +34,7 @@ final class State {
     /** Looks the same, apart from where the track is. */
     boolean sameScene(State o) {
         return orchestra.equals(o.orchestra) && cantor.equals(o.cantor) && tandas.equals(o.tandas)
-                && picture.equals(o.picture) && lyrics.equals(o.lyrics);
+                && picture.equals(o.picture) && lyrics.equals(o.lyrics)
+                && textOnTop == o.textOnTop;
     }
 }

@@ -62,15 +62,19 @@ namespace tangoprojector
 		class commands : public mainmenu_commands
 		{
 			// Shown in this order.
-			enum { enabled, network, picture, cover, lyrics, reset, info, count };
+			enum { enabled, network, picture, cover, lyrics, on_top, reset, info, count };
 
 			t_uint32 get_command_count() override { return count; }
-			GUID get_command(t_uint32 i) override { return guid_with(static_cast<unsigned char>(1 + i)); }
+			GUID get_command(t_uint32 i) override
+			{
+				// on_top came later; the others keep theirs, for the user's shortcuts.
+				return guid_with(static_cast<unsigned char>(i == on_top ? 8 : i > on_top ? i : 1 + i));
+			}
 			GUID get_parent() override { return guid_with(0); }
 			void get_name(t_uint32 i, pfc::string_base & out) override
 			{
 				static const char * const names[] = { "Enable projector", "Allow other devices", "Show orchestra picture",
-					"Show cover art", "Show lyrics", "Reset tanda history", "Connection info" };
+					"Show cover art", "Show lyrics", "Text on top", "Reset tanda history", "Connection info" };
 				out = names[i];
 			}
 			bool get_description(t_uint32 i, pfc::string_base & out) override
@@ -81,6 +85,7 @@ namespace tangoprojector
 					"Fills the projector with the orchestra's picture.",
 					"Fills the projector with the track's cover art, or the orchestra's picture when it has none.",
 					"Fills the projector with the Spanish lyrics, or the orchestra's picture when there are none.",
+					"Puts the orchestra, the singer and the tandas at the top of the screen, to be seen over the dancers.",
 					"Starts the evening's tandas from the beginning.",
 					"Shows the addresses for the projector and the iPad." };
 				out = texts[i];
@@ -90,7 +95,7 @@ namespace tangoprojector
 			{
 				get_name(i, text);
 				flags = 0;
-				if ((i == enabled && cfg_enabled) || (i == network && cfg_network)) flags |= flag_checked;
+				if ((i == enabled && cfg_enabled) || (i == network && cfg_network) || (i == on_top && cfg_text_on_top)) flags |= flag_checked;
 				if (i >= picture && i <= lyrics && static_cast<int>(cfg_show) == static_cast<int>(i - picture)) flags |= flag_radiochecked;
 				if (i != enabled && !g_engine) flags |= flag_disabled;
 				return true;
@@ -114,6 +119,10 @@ namespace tangoprojector
 					break;
 				case picture: case cover: case lyrics:
 					cfg_show = static_cast<int>(i - picture);   // show_what's order
+					g_engine->refresh();
+					break;
+				case on_top:
+					cfg_text_on_top = !cfg_text_on_top;
 					g_engine->refresh();
 					break;
 				case reset: g_engine->reset_tandas(); break;

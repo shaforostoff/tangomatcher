@@ -149,6 +149,7 @@ namespace tangoprojector
 		};
 		out += ",\"position\":" + number(s.position) + ",\"length\":" + number(s.length);
 		out += s.playing ? ",\"playing\":true" : ",\"playing\":false";
+		out += s.text_on_top ? ",\"text_on_top\":true" : ",\"text_on_top\":false";
 		out += '}';
 		return out;
 	}
@@ -170,6 +171,7 @@ namespace tangoprojector
 					if (name == "position") s.position = std::atof(value.c_str());
 					else if (name == "length") s.length = std::atof(value.c_str());
 					else if (name == "playing") s.playing = value.compare(0, 4, "true") == 0;
+					else if (name == "text_on_top") s.text_on_top = value.compare(0, 4, "true") == 0;
 					continue;
 				}
 				if (!r.string(value)) return false;

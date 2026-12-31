@@ -1,5 +1,5 @@
 // Shows the scene: the picture or the lyrics, then the orchestra, the cantor and
-// the tandas under it, with the proportions of ../web/index.html. Everything is a
+// the tandas under it or above it, with the proportions of ../web/index.html. Everything is a
 // Core Animation layer, so the fade and the scrolling cost nothing here.
 
 import AppKit
@@ -116,13 +116,19 @@ final class Stage: NSView {
         if !s.lyrics.isEmpty {
             // One line for the names, to leave the room to the lyrics.
             y = tandas(s.tandas, 4 * unit, bottom: y)
-            y = line(s.cantor.isEmpty ? s.orchestra : s.orchestra + " \u{b7} " + s.cantor, 5 * unit, bright, bottom: y) + 2 * unit
+            y = line(s.cantor.isEmpty ? s.orchestra : s.orchestra + " \u{b7} " + s.cantor, 5 * unit, bright, bottom: y)
         } else {
             y = tandas(s.tandas, 5 * unit, bottom: y)
             y = line(s.cantor, 5.5 * unit, soft, bottom: y)
-            y = line(s.orchestra, 8 * unit, bright, bottom: y) + 1.5 * unit
+            y = line(s.orchestra, 8 * unit, bright, bottom: y)
         }
-        let room = NSRect(x: 3 * unit, y: y, width: bounds.width - 6 * unit, height: bounds.height - 3 * unit - y)
+        // From here on y is the height the text takes, with its margin.
+        if s.textOnTop {
+            let up = (bounds.height - 2 * unit - y).rounded()
+            for l in scene.sublayers ?? [] { l.frame.origin.y += up }
+        }
+        y += (s.lyrics.isEmpty ? 1.5 : 2) * unit
+        let room = NSRect(x: 3 * unit, y: s.textOnTop ? 3 * unit : y, width: bounds.width - 6 * unit, height: bounds.height - 3 * unit - y)
         guard room.width > 1, room.height > 1 else { return }
         if !s.lyrics.isEmpty {
             lyrics(s.lyrics.components(separatedBy: "\n"), in: room, unit: unit)

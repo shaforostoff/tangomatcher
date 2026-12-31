@@ -87,7 +87,7 @@ final class Stage extends FrameLayout {
         boolean lyrics = !s.lyrics.isEmpty();
         LinearLayout scene = new LinearLayout(getContext());
         scene.setOrientation(LinearLayout.VERTICAL);
-        scene.setPadding(px(3), px(3), px(3), px(2));
+        scene.setPadding(px(3), px(s.textOnTop ? 2 : 3), px(3), px(s.textOnTop ? 3 : 2));
         if (lyrics) {
             // One line for the names, to leave the room to the lyrics.
             add(scene, line(s.cantor.isEmpty() ? s.orchestra : s.orchestra + " \u00b7 " + s.cantor, 5, BRIGHT, Typeface.SERIF));
@@ -111,8 +111,9 @@ final class Stage extends FrameLayout {
             room = i;
         }
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(FILL, height);
-        p.bottomMargin = gap;
-        scene.addView(room, 0, p);
+        if (s.textOnTop) p.topMargin = gap;
+        else p.bottomMargin = gap;
+        scene.addView(room, s.textOnTop ? scene.getChildCount() : 0, p);
         return scene;
     }
 

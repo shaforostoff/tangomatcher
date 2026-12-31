@@ -19,10 +19,13 @@ namespace tangoprojector
 		double length = 0;
 		bool playing = false;
 
+		bool text_on_top = false;   //!< the text above the picture or the lyrics, not under
+
 		//! Looks the same, apart from where the track is.
 		bool same_scene(const state & o) const
 		{
-			return orchestra == o.orchestra && cantor == o.cantor && tandas == o.tandas && picture == o.picture && lyrics == o.lyrics;
+			return orchestra == o.orchestra && cantor == o.cantor && tandas == o.tandas && picture == o.picture && lyrics == o.lyrics &&
+				text_on_top == o.text_on_top;
 		}
 	};
 
