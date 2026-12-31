@@ -116,7 +116,8 @@ final class Client {
                 if (!s.picture.equals(path)) {
                     path = s.picture;
                     picture = path.isEmpty() ? null : picture(to, path);
-                    if (picture == null) path = "";   // to try again with the next track
+                    // To try again with the next message, which must not look the same.
+                    if (picture == null) path = s.picture = "";
                 }
                 Bitmap p = picture;
                 report(mine, () -> listener.onState(s, p));

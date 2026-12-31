@@ -209,10 +209,14 @@ final class Client: NSObject, URLSessionDataDelegate {
         request.timeoutInterval = 10
         let mine = attempt
         fetching = session.dataTask(with: request) { data, response, _ in
-            guard mine == self.attempt, self.picturePath == s.picture, let now = self.latest else { return }
+            guard mine == self.attempt, self.picturePath == s.picture, var now = self.latest else { return }
             self.fetching = nil
             if (response as? HTTPURLResponse)?.statusCode == 200 { self.picture = data }
-            else { self.picturePath = "" }               // to try again with the next track
+            else {
+                // To try again with the next message, which must not look the same.
+                self.picturePath = ""
+                now.picture = ""
+            }
             self.onState(now, self.picture)
         }
         fetching?.resume()

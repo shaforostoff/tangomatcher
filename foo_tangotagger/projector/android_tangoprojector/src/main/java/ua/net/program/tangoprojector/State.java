@@ -7,7 +7,8 @@ import org.json.JSONObject;
 
 /** What to show; see ../core/state.h. */
 final class State {
-    final String orchestra, cantor, tandas, picture, lyrics;
+    final String orchestra, cantor, tandas, lyrics;
+    String picture;   // emptied when it could not be had
     final double length;
     final boolean playing, textOnTop;
     private final double position;

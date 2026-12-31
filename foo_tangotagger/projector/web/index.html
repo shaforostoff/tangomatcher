@@ -81,7 +81,8 @@ async function show(state) {
 	if (picture && state.picture) {
 		const image = new Image();
 		image.src = state.picture;
-		try { await image.decode(); picture.style.backgroundImage = `url("${image.src}")`; } catch (e) {}
+		try { await image.decode(); picture.style.backgroundImage = `url("${image.src}")`; }
+		catch (e) { if (mine === turn) shown = null; }   // to try again with the next message
 		if (mine !== turn) return;   // overtaken by the next track
 	}
 	const text = line(scene, 'text', '');

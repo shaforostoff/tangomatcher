@@ -218,10 +218,16 @@ namespace tangoprojector
 				if (!news) continue;
 				if (latest.picture != picture_path)
 				{
-					// Not remembered if it failed, to try again with the next track.
+					// Not remembered if it failed, to try again with the next message;
+					// nor in the state, or that one would look the same and not be drawn.
 					picture_path = latest.picture;
 					picture.clear();
-					if (!picture_path.empty() && !fetch(e, picture_path, picture)) { picture.clear(); picture_path.clear(); }
+					if (!picture_path.empty() && !fetch(e, picture_path, picture))
+					{
+						picture.clear();
+						picture_path.clear();
+						latest.picture.clear();
+					}
 				}
 				if (!m_quit) m_handler({ connection::connected, true, latest, picture });
 			} while (in.size() < 1024 * 1024 && receive(s, in, silence_seconds) > 0);
