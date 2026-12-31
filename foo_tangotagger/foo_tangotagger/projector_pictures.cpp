@@ -28,6 +28,8 @@ namespace tangoprojector
 	}
 
 #if TANGOPROJECTOR_EMBED_PICTURES
+	std::string missing_picture_folder(const std::string &) { return std::string(); }
+
 	picture_ptr orchestra_picture(const std::string & orchestra, const std::string &)
 	{
 		static const std::vector<std::string> names = embedded_picture_names();
@@ -44,6 +46,20 @@ namespace tangoprojector
 	{
 		namespace fs = std::filesystem;
 
+		//! TangoTagger in the user's Pictures, wherever Windows has those.
+		fs::path usual_folder()
+		{
+			fs::path out;
+#ifdef _WIN32
+			PWSTR pictures = nullptr;
+			if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Pictures, 0, nullptr, &pictures))) out = fs::path(pictures) / "TangoTagger";
+			CoTaskMemFree(pictures);
+#else
+			if (const char * home = getenv("HOME")) out = fs::path(home) / "Pictures" / "TangoTagger";
+#endif
+			return out;
+		}
+
 		fs::path picture_folder(const std::string & chosen)
 		{
 			std::vector<fs::path> folders;
@@ -51,19 +67,17 @@ namespace tangoprojector
 			pfc::string8 profile;
 			if (filesystem::g_get_native_path(core_api::get_profile_path(), profile))
 				folders.push_back(fs::u8path(profile.get_ptr()) / "tango-pictures");
-#ifdef _WIN32
-			PWSTR pictures = nullptr;
-			if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Pictures, 0, nullptr, &pictures)))
-				folders.push_back(fs::path(pictures) / "Tango Orchestras");
-			CoTaskMemFree(pictures);
-#else
-			if (const char * home = getenv("HOME")) folders.push_back(fs::path(home) / "Pictures" / "Tango Orchestras");
-#endif
+			folders.push_back(usual_folder());
 			std::error_code error;
 			for (const fs::path & f : folders)
 				if (fs::is_directory(f, error)) return f;
 			return fs::path();
 		}
+	}
+
+	std::string missing_picture_folder(const std::string & folder)
+	{
+		return picture_folder(folder).empty() ? usual_folder().u8string() : std::string();
 	}
 
 	picture_ptr orchestra_picture(const std::string & orchestra, const std::string & folder)

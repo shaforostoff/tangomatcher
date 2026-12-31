@@ -26,8 +26,17 @@ namespace tangoprojector
 			default_port, 1024, 65535, preferences_state::needs_restart);
 #if !TANGOPROJECTOR_EMBED_PICTURES
 		advconfig_string_factory folder_setting("Folder of orchestra pictures (empty: tango-pictures in the profile folder, "
-			"or Tango Orchestras in Pictures)", guid_with(0x22), guid_with(0x20), 1, "");
+			"or TangoTagger in Pictures)", guid_with(0x22), guid_with(0x20), 1, "");
 #endif
+
+		std::string chosen_folder()
+		{
+			pfc::string8 folder;
+#if !TANGOPROJECTOR_EMBED_PICTURES
+			folder_setting.get(folder);
+#endif
+			return folder.get_ptr();
+		}
 
 		long long clock_seconds()
 		{
@@ -172,11 +181,7 @@ namespace tangoprojector
 		j->track = m_track;
 		j->who = m_performers;
 		j->what = static_cast<show_what>(static_cast<int>(cfg_show));
-#if !TANGOPROJECTOR_EMBED_PICTURES
-		pfc::string8 folder;
-		folder_setting.get(folder);
-		j->folder = folder.get_ptr();
-#endif
+		j->folder = chosen_folder();
 		{
 			std::lock_guard<std::mutex> lock(m_mutex);
 			m_job = std::move(j);
@@ -215,7 +220,12 @@ namespace tangoprojector
 		if (!m_problem.empty())
 			return "Not running: " + m_problem + ".\n\nThe port can be changed in Preferences, Advanced, Tools, Tango Projector.";
 		const std::string port = ":" + std::to_string(m_server.port());
-		std::string s = "On this computer, the Tango Projector app connects by itself.\n\n";
+		std::string s;
+		const std::string missing = missing_picture_folder(chosen_folder());
+		if (!missing.empty())
+			s = "No orchestra pictures: this build of Tango Tagger comes without them. Put your own, named like Juan D'Arienzo.jpg, in\n    "
+				+ missing + "\n\n";
+		s += "On this computer, the Tango Projector app connects by itself.\n\n";
 		std::string addresses;
 		for (const std::string & a : local_addresses()) addresses += "    http://" + a + port + "\n";
 		if (addresses.empty()) return s + "This computer is not in a network, so other devices cannot connect.";

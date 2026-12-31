@@ -52,7 +52,7 @@ go into the component when it is built, or stay in a folder:
     -DTANGOPROJECTOR_PICTURES=FOLDER     read from the first that exists: the folder
                                          in Preferences > Advanced > Tools > Tango
                                          Projector, tango-pictures in the profile
-                                         folder, Tango Orchestras in Pictures
+                                         folder, TangoTagger in Pictures
 
 The default is embedded, but a folder in Tango Tagger's public domain build, as
 nobody has checked who owns the pictures.
