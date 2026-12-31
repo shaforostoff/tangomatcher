@@ -1,4 +1,6 @@
 #include "discography.h"
+
+#include "fingerprint.h"
 #include "lyrics_db.h"
 #include "title_match.h"
 
@@ -81,17 +83,18 @@ namespace tangotagger
 		if (payload.size() < pos + 4) return false;
 		const std::uint32_t fingerprints = read_u32le(payload, pos);
 		pos += 4;
+		if ((payload.size() - pos) / 4 < fingerprints) return false;
 		out.fingerprints.resize(fingerprints);
 		for (recording_fingerprint & f : out.fingerprints)
 		{
-			if (payload.size() < pos + 8) return false;
-			const std::uint32_t index = read_u32le(payload, pos), length = read_u32le(payload, pos + 4);
-			pos += 8;
-			if (index >= count || payload.size() - pos < length) return false;
+			const std::uint32_t index = read_u32le(payload, pos);
+			pos += 4;
+			if (index >= count) return false;
 			f.recording = static_cast<int>(index);
-			f.data.assign(payload, pos, length);
-			pos += length;
 		}
+		std::vector<std::string> data;
+		if (!unpack_fingerprints(payload, pos, fingerprints, data)) return false;
+		for (std::size_t i = 0; i < data.size(); i++) out.fingerprints[i].data = std::move(data[i]);
 		return pos == payload.size();
 	}
 

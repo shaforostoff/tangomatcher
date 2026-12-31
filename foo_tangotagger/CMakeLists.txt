@@ -154,7 +154,9 @@ if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
 endif()
 
 if(MSVC)
-    add_compile_options($<$<CONFIG:Release,RelWithDebInfo,MinSizeRel>:/O2>
+    # Fast, except the targets marked SMALL: the windows, menus and the SDK,
+    # which wait for the user and are most of the code.
+    add_compile_options($<$<CONFIG:Release,RelWithDebInfo,MinSizeRel>:$<IF:$<BOOL:$<TARGET_PROPERTY:SMALL>>,/O1,/O2>>
                         $<$<CONFIG:Release,RelWithDebInfo,MinSizeRel>:/Oi>)
     add_compile_options(/EHsc /Zi /utf-8 /MP)
     if(MSVC_VERSION GREATER_EQUAL 1929)

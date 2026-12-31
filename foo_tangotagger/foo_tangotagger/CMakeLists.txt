@@ -191,4 +191,4 @@ else()
     target_compile_options(foo_tangotagger PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
 
-set_target_properties(foo_tangotagger PROPERTIES FOLDER "foo_tangotagger")
+set_target_properties(foo_tangotagger PROPERTIES FOLDER "foo_tangotagger" SMALL ON)

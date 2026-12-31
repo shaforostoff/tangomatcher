@@ -38,7 +38,7 @@ else()
 endif()
 
 foreach(_t projector_core projector_server)
-    set_target_properties(${_t} PROPERTIES FOLDER "projector")
+    set_target_properties(${_t} PROPERTIES FOLDER "projector" SMALL ON)
     if(MSVC)
         target_compile_options(${_t} PRIVATE /W4)
         target_compile_definitions(${_t} PRIVATE NOMINMAX _WIN32_WINNT=0x0601 _CRT_SECURE_NO_WARNINGS)

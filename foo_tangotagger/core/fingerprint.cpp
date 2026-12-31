@@ -828,6 +828,91 @@ namespace tangotagger
 		return at == s.size();
 	}
 
+	// All the 10 byte headers; all the chroma, a 16 bit word a bin, at an even
+	// offset for LZMA's position bits; the strengths of all onsets, a byte each;
+	// their times, 255 for "255 and more to come".
+
+	void pack_fingerprints(const std::vector<std::string> & encoded, std::string & out)
+	{
+		if (out.size() & 1) out += '\0';
+		std::string strengths, times;
+		for (const std::string & s : encoded) out.append(s, 0, 10);
+		for (const std::string & s : encoded)
+		{
+			const auto byte = [&](std::size_t i) { return static_cast<std::uint32_t>(static_cast<unsigned char>(s[i])); };
+			const std::size_t end = 10 + (get_u16(s, 6) + 1) / 2 * 3;
+			unsigned previous = 0;
+			for (std::size_t i = 10; i < end; i += 3)
+			{
+				const std::uint32_t word = byte(i) | byte(i + 1) << 8 | byte(i + 2) << 16;
+				for (const unsigned bin : { word & 0xFFF, word >> 12 })
+				{
+					put_u16(out, bin ^ previous);
+					previous = bin;
+				}
+			}
+			for (std::size_t i = end; i < s.size();)
+			{
+				std::uint64_t v = 0;
+				int shift = 0;
+				do { v |= static_cast<std::uint64_t>(byte(i) & 0x7F) << shift; shift += 7; } while (byte(i++) & 0x80);
+				strengths += static_cast<char>(v & 15);
+				for (v >>= 4; v >= 255; v -= 255) times += '\xFF';
+				times += static_cast<char>(v);
+			}
+		}
+		out += strengths;
+		out += times;
+	}
+
+	bool unpack_fingerprints(const std::string & packed, std::size_t & pos, std::size_t count, std::vector<std::string> & encoded)
+	{
+		pos += pos & 1;
+		if (pos > packed.size() || (packed.size() - pos) / 10 < count) return false;
+		std::size_t chroma = pos + count * 10, strengths = chroma;
+		encoded.resize(count);
+		for (std::size_t n = 0; n < count; n++)
+		{
+			encoded[n].assign(packed, pos + n * 10, 10);
+			strengths += (get_u16(encoded[n], 6) + 1) / 2 * 4;
+		}
+		std::size_t times = strengths;
+		for (const std::string & s : encoded) times += get_u16(s, 8);
+		if (times > packed.size()) return false;
+
+		for (std::string & s : encoded)
+		{
+			const std::size_t pairs = (get_u16(s, 6) + 1) / 2, onsets = get_u16(s, 8);
+			s.reserve(10 + pairs * 3 + onsets * 2);
+			unsigned previous = 0;
+			for (std::size_t i = 0; i < pairs; i++, chroma += 4)
+			{
+				const unsigned first = get_u16(packed, chroma) ^ previous;
+				previous = get_u16(packed, chroma + 2) ^ first;
+				const std::uint32_t word = first | previous << 12;
+				s += static_cast<char>(word & 0xFF);
+				s += static_cast<char>((word >> 8) & 0xFF);
+				s += static_cast<char>((word >> 16) & 0xFF);
+			}
+			for (std::size_t i = 0; i < onsets; i++)
+			{
+				std::uint64_t v = 0;
+				unsigned char byte;
+				do
+				{
+					if (times >= packed.size()) return false;
+					byte = static_cast<unsigned char>(packed[times++]);
+					v += byte;
+				} while (byte == 255);
+				v = v << 4 | (static_cast<unsigned char>(packed[strengths++]) & 15);
+				for (; v >= 0x80; v >>= 7) s += static_cast<char>((v & 0x7F) | 0x80);
+				s += static_cast<char>(v);
+			}
+		}
+		pos = times;
+		return true;
+	}
+
 	std::string to_base64(const std::string & bytes)
 	{
 		static const char table[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

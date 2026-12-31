@@ -15,6 +15,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 if(MSVC)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     add_compile_options(/utf-8 /MP)
+    # Small rather than fast; and the plain loops of <algorithm>, not the SIMD
+    # ones, 10 KB for lists of a few lines.
+    string(REPLACE "/O2" "/O1" CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}")
+    add_compile_definitions(_USE_STD_VECTOR_ALGORITHMS=0)
 endif()
 
 include(projector.cmake)

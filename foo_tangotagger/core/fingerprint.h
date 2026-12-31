@@ -92,6 +92,14 @@ namespace tangotagger
 	std::string encode_fingerprint(const fingerprint & f);
 	bool decode_fingerprint(const std::string & bytes, fingerprint & out);
 
+	//! Many encoded fingerprints, appended to `out` with like next to like, the
+	//! chroma as the change from the bin before: LZMA makes that a tenth
+	//! smaller than the same bytes one fingerprint after another.
+	void pack_fingerprints(const std::vector<std::string> & encoded, std::string & out);
+	//! The same bytes back, `count` of them from `pos` on, which is moved past
+	//! them. False when malformed.
+	bool unpack_fingerprints(const std::string & packed, std::size_t & pos, std::size_t count, std::vector<std::string> & encoded);
+
 	std::string to_base64(const std::string & bytes);
 	bool from_base64(const std::string & text, std::string & bytes);
 

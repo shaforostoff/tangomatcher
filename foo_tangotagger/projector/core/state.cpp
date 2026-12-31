@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 
 namespace tangoprojector
 {
@@ -127,6 +126,21 @@ namespace tangoprojector
 		};
 	}
 
+	//! Of to_json's plain decimals. atof would be a tenth of the app.
+	static double to_number(const std::string & s)
+	{
+		double value = 0, scale = 1;
+		bool fraction = false;
+		for (const char c : s)
+		{
+			if (c == '.') { fraction = true; continue; }
+			if (c < '0' || c > '9') break;
+			value = value * 10 + (c - '0');
+			if (fraction) scale *= 10;
+		}
+		return value / scale;
+	}
+
 	std::string to_json(const state & s)
 	{
 		std::string out = "{\"orchestra\":";
@@ -168,8 +182,8 @@ namespace tangoprojector
 				if (r.peek() != '"')
 				{
 					if (!r.scalar(value)) return false;
-					if (name == "position") s.position = std::atof(value.c_str());
-					else if (name == "length") s.length = std::atof(value.c_str());
+					if (name == "position") s.position = to_number(value);
+					else if (name == "length") s.length = to_number(value);
 					else if (name == "playing") s.playing = value.compare(0, 4, "true") == 0;
 					else if (name == "text_on_top") s.text_on_top = value.compare(0, 4, "true") == 0;
 					continue;

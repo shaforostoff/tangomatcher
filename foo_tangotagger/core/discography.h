@@ -56,7 +56,7 @@ namespace tangotagger
 
 	//! The payload layout, shared with the packer:
 	//!
-	//!     4 bytes    "TTD3"
+	//!     4 bytes    "TTD4"
 	//!     4 bytes    source count, little endian
 	//!     per source seven NUL-terminated strings, in the order of
 	//!                discography_source's fields
@@ -67,9 +67,9 @@ namespace tangotagger
 	//!                in decimal, name, vocal, date, genre, the source's
 	//!                index in decimal or empty
 	//!     4 bytes    fingerprint count, little endian
-	//!     per fingerprint the recording's index and the data's length, 4
-	//!                bytes each, little endian, then the data
-	const char discography_magic[4] = { 'T', 'T', 'D', '3' };
+	//!     per fingerprint the recording's index, 4 bytes, little endian
+	//!     then the fingerprints, by pack_fingerprints
+	const char discography_magic[4] = { 'T', 'T', 'D', '4' };
 
 	//! Splits a decompressed payload into a discography. Returns false on
 	//! anything malformed.

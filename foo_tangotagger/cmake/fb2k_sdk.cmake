@@ -165,7 +165,7 @@ if(WIN32)
 else()
     list(APPEND _fb2k_targets fb2k_shared)
 endif()
-set_target_properties(${_fb2k_targets} PROPERTIES FOLDER "foobar2000 SDK")
+set_target_properties(${_fb2k_targets} PROPERTIES FOLDER "foobar2000 SDK" SMALL ON)
 
 # The SDK is third party code; do not let its warnings drown out ours.
 # /wd4996 covers the SDK deliberately calling its own deprecated APIs.

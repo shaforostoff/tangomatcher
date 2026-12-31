@@ -125,13 +125,14 @@ namespace pack
 
 	//! Compresses `payload` into a .lzma stream (see payload_format.h).
 	//! Returns false if the encoder fails.
-	inline bool compress(const std::string & payload, std::vector<unsigned char> & packed, const char * tool)
+	inline bool compress(const std::string & payload, std::vector<unsigned char> & packed, const char * tool,
+	                     int lc = 3, int lp = 0, int pb = 0)   // text: byte-aligned, no position bits
 	{
 		CLzmaEncProps props;
 		LzmaEncProps_Init(&props);
 		props.level = 9;
 		props.dictSize = 1u << 24;   // larger than any payload in sight: one window over everything
-		props.lc = 3; props.lp = 0; props.pb = 0;   // text: byte-aligned, no position bits
+		props.lc = lc; props.lp = lp; props.pb = pb;
 		props.fb = 273;
 		props.numThreads = 1;
 		LzmaEncProps_Normalize(&props);
