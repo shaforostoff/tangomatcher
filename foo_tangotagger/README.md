@@ -165,6 +165,19 @@ sound alone, with the tags' evidence beside it where they named it too.
 `tools/fingerprints` (`tango_fingerprints identify <folder>`) runs the same
 matching - tags, then sound - from the command line.
 
+## Projector
+
+**View > Tango Projector > Enable projector** shows the orchestra, the singer and
+the tandas so far on a projector, another computer or an iPad, with the
+orchestra's picture, the track's cover art or its Spanish lyrics. Off by default;
+until it is on, nothing listens on the network. Windows only so far. See
+[its README](projector/README.md).
+
+The orchestra pictures are embedded from `projector/images`, except in
+a public domain build, which reads them from a folder
+(`-DTANGOPROJECTOR_PICTURES=EMBEDDED|FOLDER` decides it by hand).
+`-DFOO_TANGOTAGGER_PROJECTOR=OFF` leaves the projector out.
+
 ## Data
 
 The lyrics are read from `../xml-lyrics-publicdomain` at build time by

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tango Projector</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="data:,">
+<style>
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+.scene { position: fixed; inset: 0; display: flex; flex-direction: column; background: #000;
+	opacity: 0; transition: opacity .7s; padding: 3vmin 3vmin 2vmin; box-sizing: border-box; }
+.scene.on { opacity: 1; }
+.picture { flex: 1; min-height: 0; background: center / contain no-repeat; margin-bottom: 1.5vmin; }
+.lyrics { flex: 1; min-height: 0; overflow: hidden; margin-bottom: 2vmin; display: flex; gap: 8vmin;
+	justify-content: center; align-items: center; color: #d8d0c0; font-family: Georgia, "Times New Roman", serif; line-height: 1.25; }
+.lyrics div { white-space: pre; flex: none; }
+.lyrics.even { align-items: flex-start; }
+.lyrics.scrolls { display: block; }
+.lyrics.scrolls div { white-space: pre-wrap; text-align: center; will-change: transform; }
+.compact .orchestra { font-size: 5vmin; }
+.compact .tandas { font-size: 4vmin; }
+.text { text-align: center; color: #fff; font-family: Georgia, "Times New Roman", serif; line-height: 1.2; }
+.orchestra { font-size: 8vmin; }
+.cantor { font-size: 5.5vmin; color: #d8d0c0; }
+.tandas { font-size: 5vmin; color: #8a8478; letter-spacing: .35em; margin-right: -.35em; font-family: system-ui, sans-serif; }
+.tandas b { color: #ffc850; }
+</style>
+</head>
+<body>
+<script>
+'use strict';
+let source, watchdog, shown = null, turn = 0;
+let lyrics = null;    // the element of the current scene
+let clock = null;     // where the track is: { position, length, playing, at }
+
+// The plugin sends the whole state when something changes, and a ping in
+// between; there is nothing to ask for. See core/protocol.h.
+function connect() {
+	if (source) source.close();
+	source = new EventSource('/events');
+	source.onmessage = e => { alive(); show(JSON.parse(e.data)); };
+	source.addEventListener('ping', alive);
+	alive();
+}
+function alive() {
+	clearTimeout(watchdog);
+	watchdog = setTimeout(connect, 40000);
+}
+// Safari cuts the connection of a page in the background.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
+window.addEventListener('pageshow', e => { if (e.persisted) connect(); });
+window.addEventListener('online', connect);
+// EventSource gives up by itself only when the answer is an error.
+setInterval(() => { if (source.readyState === EventSource.CLOSED) connect(); }, 5000);
+
+function line(parent, name, text) {
+	const e = document.createElement('div');
+	e.className = name;
+	e.textContent = text;
+	parent.appendChild(e);
+	return e;
+}
+
+async function show(state) {
+	clock = { position: state.position, length: state.length, playing: state.playing, at: performance.now() };
+	const key = JSON.stringify([state.orchestra, state.cantor, state.tandas, state.picture, state.lyrics]);
+	if (key === shown) return;
+	shown = key;
+	const mine = ++turn;
+
+	const scene = document.createElement('div');
+	scene.className = 'scene';
+	const words = state.lyrics ? line(scene, 'lyrics', '') : null;
+	const picture = words ? null : line(scene, 'picture', '');
+	if (picture && state.picture) {
+		const image = new Image();
+		image.src = state.picture;
+		try { await image.decode(); picture.style.backgroundImage = `url("${image.src}")`; } catch (e) {}
+		if (mine !== turn) return;   // overtaken by the next track
+	}
+	const text = line(scene, 'text', '');
+	if (words) {
+		// One line for the names, to leave the room to the lyrics.
+		text.classList.add('compact');
+		words.lines = state.lyrics.split('\n');
+	}
+	line(text, 'orchestra', words && state.cantor ? state.orchestra + ' \u00b7 ' + state.cantor : state.orchestra);
+	if (state.cantor && !words) line(text, 'cantor', state.cantor);
+	const tandas = line(text, 'tandas', state.tandas.slice(0, -1));
+	const current = document.createElement('b');
+	current.textContent = state.tandas.slice(-1);
+	tandas.appendChild(current);
+
+	// Fades in over the old scene, which goes when it is covered.
+	const old = document.querySelectorAll('.scene');
+	document.body.appendChild(scene);
+	lyrics = words;
+	layOutLyrics();
+	scene.offsetWidth;
+	scene.classList.add('on');
+	setTimeout(() => old.forEach(e => e.remove()), 1000);
+}
+
+// The same as column_break in core/lyrics.cpp.
+function columnBreak(lines) {
+	const half = Math.ceil(lines.length / 2);
+	for (let away = 0; away <= lines.length / 8 + 1; away++) {
+		if (half + away < lines.length && !lines[half + away]) return half + away;
+		if (half > away && !lines[half - away]) return half - away;
+	}
+	return half;
+}
+
+// The largest text that fits, in one column or two; if that is too small to
+// read across a hall, large text that scrolls. As lay_out_lyrics in
+// win_tangoprojector/view.cpp.
+function layOutLyrics() {
+	if (!lyrics) return;
+	const unit = Math.min(innerWidth, innerHeight) / 100, reference = 20;
+	const lines = lyrics.lines, end = columnBreak(lines);
+	const all = [lines], halves = [lines.slice(0, end), lines.slice(lines[end] ? end : end + 1)];
+	const fill = columns => {
+		lyrics.className = 'lyrics';
+		lyrics.textContent = '';
+		for (const c of columns) line(lyrics, '', c.join('\n'));
+	};
+	const largest = (columns, width) => {
+		lyrics.style.fontSize = reference + 'px';
+		fill(columns);
+		let font = 5.5 * unit;
+		for (const e of lyrics.children) {
+			const r = e.getBoundingClientRect();
+			font = Math.min(font, reference * .99 * Math.min(lyrics.clientHeight / r.height, width / r.width));
+		}
+		return font;
+	};
+	const width = lyrics.clientWidth;
+	const one = largest(all, width);
+	const two = end > 0 && halves[1].length ? largest(halves, (width - 8 * unit) / 2) : 0;
+	const font = Math.max(one, two);
+	fill(font >= 3 * unit && two > one ? halves : all);
+	if (font < 3 * unit) lyrics.classList.add('scrolls');
+	lyrics.style.fontSize = Math.max(font, font < 3 * unit ? 5 * unit : 0) + 'px';
+	// Two columns: their tops level, together in the middle.
+	if (lyrics.children.length > 1) {
+		const tallest = Math.max(...[...lyrics.children].map(e => e.offsetHeight));
+		lyrics.classList.add('even');
+		for (const e of lyrics.children) e.style.marginTop = (lyrics.clientHeight - tallest) / 2 + 'px';
+	}
+}
+window.addEventListener('resize', layOutLyrics);
+
+function scroll() {
+	requestAnimationFrame(scroll);
+	if (!lyrics || !lyrics.classList.contains('scrolls') || !clock.length) return;
+	const text = lyrics.firstChild;
+	const position = clock.position + (clock.playing ? (performance.now() - clock.at) / 1000 : 0);
+	const done = Math.min(1, Math.max(0, (position / clock.length - .08) / .87));
+	text.style.transform = `translateY(${-done * Math.max(0, text.offsetHeight - lyrics.clientHeight)}px)`;
+}
+requestAnimationFrame(scroll);
+
+connect();
+</script>
+</body>
+</html>

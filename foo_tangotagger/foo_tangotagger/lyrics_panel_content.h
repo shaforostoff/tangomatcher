@@ -40,3 +40,7 @@ struct lyrics_panel_content
 //! The panel's content for a track; a null track gives the "nothing
 //! selected" note.
 lyrics_panel_content lyrics_panel_content_for(const metadb_handle_ptr & track);
+
+//! The lyrics the file carries, under whichever name it has them; LF line
+//! endings. Empty when it has none.
+std::string lyrics_in_file(const metadb_handle_ptr & track);

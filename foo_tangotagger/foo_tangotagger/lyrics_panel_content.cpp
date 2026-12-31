@@ -26,27 +26,6 @@ namespace
 		return out.substr(b, out.find_last_not_of(" \t\n") - b + 1);
 	}
 
-	//! The lyrics the file carries, under whichever name it has them.
-	std::string lyrics_in_file(const metadb_handle_ptr & track)
-	{
-		metadb_info_container::ptr info;
-		if (!track->get_info_ref(info)) return std::string();
-		for (const char * field : lyrics_known_fields)
-		{
-			std::string text;
-			const t_size count = info->info().meta_get_count_by_name(field);
-			for (t_size i = 0; i < count; i++)
-			{
-				const std::string value = normalised(info->info().meta_get(field, i));
-				if (value.empty()) continue;
-				if (!text.empty()) text += "\n\n";
-				text += value;
-			}
-			if (!text.empty()) return text;
-		}
-		return std::string();
-	}
-
 	void add(lyrics_panel_content & out, lyrics_panel_style style, const std::string & text)
 	{
 		lyrics_panel_line line;
@@ -67,6 +46,26 @@ namespace
 			start = nl + 1;
 		}
 	}
+}
+
+std::string lyrics_in_file(const metadb_handle_ptr & track)
+{
+	metadb_info_container::ptr info;
+	if (!track->get_info_ref(info)) return std::string();
+	for (const char * field : lyrics_known_fields)
+	{
+		std::string text;
+		const t_size count = info->info().meta_get_count_by_name(field);
+		for (t_size i = 0; i < count; i++)
+		{
+			const std::string value = normalised(info->info().meta_get(field, i));
+			if (value.empty()) continue;
+			if (!text.empty()) text += "\n\n";
+			text += value;
+		}
+		if (!text.empty()) return text;
+	}
+	return std::string();
 }
 
 lyrics_panel_content lyrics_panel_content_for(const metadb_handle_ptr & track)

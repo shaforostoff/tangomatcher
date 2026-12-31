@@ -57,6 +57,17 @@
 	DISCOGRAPHIES_DATA
 #endif
 
+#if FOO_TANGOTAGGER_PROJECTOR
+#define PROJECTOR_HELP \
+	"View > Tango Projector > Enable projector shows the orchestra, the singer and\n" \
+	"the tandas so far, with the orchestra's picture, the cover art or the Spanish\n" \
+	"lyrics, in the Tango Projector app, on this computer or another, and on an\n" \
+	"iPad.\n" \
+	"\n"
+#else
+#define PROJECTOR_HELP
+#endif
+
 DECLARE_COMPONENT_VERSION(
 	FOO_TANGOTAGGER_NAME,
 	FOO_TANGOTAGGER_VERSION,
@@ -73,6 +84,7 @@ DECLARE_COMPONENT_VERSION(
 	"\n"
 	DISCOGRAPHIES_HELP
 	"\n"
+	PROJECTOR_HELP
 	FOO_TANGOTAGGER_DATA
 	"\n"
 	FOO_TANGOTAGGER_PLATFORM

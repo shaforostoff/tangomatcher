@@ -22,8 +22,11 @@ and Windows.
 - **By sound**: a track the tags can't place, like `02 Track02.wav`, is
   identified by an audio fingerprint of its first 90 seconds. This works
   regardless of codec, noise, EQ or transfer speed.
+- **Projector**: shows the orchestra, the singer, the tandas so far and a picture
+  or the lyrics on a projector or an iPad, through the
+  [Tango Projector app](foo_tangotagger/projector) or a web browser. Off until enabled.
 
-Everything is embedded in the component, so it needs no network access.
+Everything is embedded in the component, so it needs no internet access.
 Select tracks, right-click, **Tango Tagger**. See the
 [full README](foo_tangotagger/README.md) for how matching works, the data
 sources and building.

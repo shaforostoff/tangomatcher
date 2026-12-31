@@ -101,6 +101,66 @@ endif()
 target_link_libraries(foo_tangotagger PRIVATE fb2k::sdk tangotagger_core bpmcore)
 target_include_directories(foo_tangotagger PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
+# --- the projector ---------------------------------------------------------
+if(FOO_TANGOTAGGER_PROJECTOR)
+    target_sources(foo_tangotagger PRIVATE
+        projector_engine.cpp projector_engine.h
+        projector_lyrics.cpp projector_lyrics.h
+        projector_menu.cpp
+        projector_pictures.cpp projector_pictures.h)
+    target_link_libraries(foo_tangotagger PRIVATE projector_server)
+    target_compile_definitions(foo_tangotagger PRIVATE FOO_TANGOTAGGER_PROJECTOR=1)
+
+    file(GLOB _pictures CONFIGURE_DEPENDS
+         "${TANGOPROJECTOR_PICTURES_DIR}/*.jpg" "${TANGOPROJECTOR_PICTURES_DIR}/*.jpeg" "${TANGOPROJECTOR_PICTURES_DIR}/*.png")
+    set(_mode "${TANGOPROJECTOR_PICTURES}")
+    if(_mode STREQUAL "AUTO")
+        # Nobody has checked who owns the pictures, so not in a build to publish.
+        if(WIN32 AND _pictures AND NOT FOO_TANGOTAGGER_PUBLIC_DOMAIN_ONLY)
+            set(_mode EMBEDDED)
+        else()
+            set(_mode FOLDER)
+        endif()
+    endif()
+    message(STATUS "Projector pictures: ${_mode}")
+
+    if(_mode STREQUAL "EMBEDDED")
+        if(NOT WIN32)
+            message(FATAL_ERROR "The pictures can only be embedded on Windows; use -DTANGOPROJECTOR_PICTURES=FOLDER.")
+        endif()
+        if(NOT _pictures)
+            message(FATAL_ERROR "No pictures in ${TANGOPROJECTOR_PICTURES_DIR}. "
+                "Put <orchestra>.jpg files there, or configure with -DTANGOPROJECTOR_PICTURES=FOLDER.")
+        endif()
+        set(_id 1000)
+        set(_rc "#pragma code_page(65001)\n")
+        set(_names "")
+        foreach(_p IN LISTS _pictures)
+            cmake_path(GET _p STEM LAST_ONLY _name)
+            string(APPEND _rc "${_id} RCDATA \"${_p}\"\n")
+            string(APPEND _names "\t\tR\"n(${_name})n\",\n")
+            math(EXPR _id "${_id} + 1")
+        endforeach()
+        set(_generated "${CMAKE_CURRENT_BINARY_DIR}/projector")
+        file(CONFIGURE OUTPUT "${_generated}/embedded_pictures.rc" CONTENT "${_rc}" @ONLY)
+        file(CONFIGURE OUTPUT "${_generated}/embedded_pictures.h" CONTENT
+"#pragma once
+// Generated. The names of resources 1000 and up.
+inline std::vector<std::string> embedded_picture_names()
+{
+	return {
+${_names}	};
+}
+" @ONLY)
+        set_source_files_properties("${_generated}/embedded_pictures.rc" PROPERTIES OBJECT_DEPENDS "${_pictures}")
+        target_sources(foo_tangotagger PRIVATE "${_generated}/embedded_pictures.rc" "${_generated}/embedded_pictures.h")
+        target_include_directories(foo_tangotagger PRIVATE "${_generated}")
+        target_compile_definitions(foo_tangotagger PRIVATE TANGOPROJECTOR_EMBED_PICTURES=1)
+    else()
+        target_compile_definitions(foo_tangotagger PRIVATE TANGOPROJECTOR_EMBED_PICTURES=0)
+    endif()
+endif()
+
 if(WIN32)
     target_compile_definitions(foo_tangotagger PRIVATE NOMINMAX)
 endif()

@@ -15,6 +15,9 @@
     everywhere. Debug symbols go into a separate archive that is NOT part of
     the component - keep it so foobar2000 crash reports can be resolved.
 
+    TangoProjector.exe, the app the component's projector shows on, is built
+    from projector\ and put in dist\ as well.
+
     The DLL is named foo_tangotagger.dll on both architectures because
     foo_tangotagger.cpp asserts that name with VALIDATE_COMPONENT_FILENAME; only
     the archive name carries the version.
@@ -187,6 +190,13 @@ Invoke-Checked "packaging the component" {
 Invoke-Checked "packaging the symbols" {
     & cmake -E chdir $symbols cmake -E tar cf $symbolsPath --format=zip .
 }
+
+# --- the projector's app ---------------------------------------------------
+# A program of its own, 32 bit for every Windows; it goes beside the component.
+Write-Host "`n=== Tango Projector app ===" -ForegroundColor Cyan
+$projector = Join-Path $root 'projector'
+& (Join-Path $projector 'scripts\build_release.ps1')
+Copy-Item (Join-Path $projector 'dist\TangoProjector.exe') $distDir -Force
 
 Write-Host ("  {0}  ({1:N0} bytes)" -f $componentPath, (Get-Item $componentPath).Length) -ForegroundColor Green
 & cmake -E tar tf $componentPath | ForEach-Object { Write-Host "      $_" }
