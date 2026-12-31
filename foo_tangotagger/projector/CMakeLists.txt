@@ -32,7 +32,7 @@ foreach(_t core_test demo_server)
     endif()
 endforeach()
 
-# The macOS app is a Swift project of its own.
+# The macOS app has a Makefile of its own.
 if(WIN32)
     add_subdirectory(win_tangoprojector)
 endif()

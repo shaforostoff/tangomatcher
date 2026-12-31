@@ -7,12 +7,13 @@ on a projector, another computer or an iPad, from what foobar2000 plays.
   on Windows. It works everything out and serves it to the screens.
 - `win_tangoprojector`: the app for the projector, native and about 200 KB,
   Windows 7 and later. Nothing to install.
+- `macos_tangoprojector`: the same for macOS 11 and later, in Swift, about 450 KB.
 - `web/index.html`: the same for an iPad or any browser, served by the component.
 
 ## Use
 
 Install Tango Tagger, turn on **View > Tango Projector > Enable projector** and
-start `TangoProjector.exe`. On the same computer they find each other. For another computer or an iPad, turn on **View > Tango
+start `TangoProjector.exe`, or `TangoProjector.app` on a Mac. On the same computer they find each other. For another computer or an iPad, turn on **View > Tango
 Projector > Allow other devices** in foobar2000; the app finds it by itself, and
 **Connection info** shows the address to open on the iPad. Windows Firewall may
 ask about foobar2000 then.
@@ -84,6 +85,15 @@ other languages are left out.
 puts the app in `dist\`. The component is built by
 `..\scripts\build_release.ps1`.
 
+The macOS app needs Xcode or its command line tools:
+
+    make -C macos_tangoprojector
+
+puts `TangoProjector.app`, for Intel and Apple silicon, in
+`macos_tangoprojector/build/`. It is not notarised: on another Mac, macOS blocks
+the first start until it is allowed in System Settings > Privacy & Security.
+macOS 15 and later also asks to allow the local network.
+
 ## Writing another screen
 
 `demo_server <images folder> [seconds a track]` plays a made-up milonga without
@@ -103,6 +113,3 @@ foobar2000. The protocol is plain HTTP on port 1945:
 - `GET /picture/<id>`: JPEG, PNG, GIF, BMP or WebP. An id never changes meaning.
 - Discovery: send `TANGOPROJECTOR?1` to UDP port 1945, at 127.0.0.1 and as a
   broadcast from every network. The answer is `TANGOPROJECTOR!1 <port> <name>`.
-
-A macOS app needs `NSLocalNetworkUsageDescription`, and an exception for plain
-HTTP (`NSAppTransportSecurity`) in its Info.plist.
