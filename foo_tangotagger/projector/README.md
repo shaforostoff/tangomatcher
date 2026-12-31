@@ -8,6 +8,8 @@ on a projector, another computer or an iPad, from what foobar2000 plays.
 - `win_tangoprojector`: the app for the projector, native and about 200 KB,
   Windows 7 and later. Nothing to install.
 - `macos_tangoprojector`: the same for macOS 11 and later, in Swift, about 450 KB.
+- `android_tangoprojector`: the same for a phone or a tablet with Android 7 and
+  later, about 16 KB.
 - `web/index.html`: the same for an iPad or any browser, served by the component.
 
 ## Use
@@ -21,7 +23,11 @@ ask about foobar2000 then.
 On an iPad, *Add to Home Screen* opens the page without Safari's bars. Set
 Auto-Lock to *Never*, as a page without HTTPS cannot keep the screen on.
 
-App: `F` or a double click for full screen, `Esc` for a window, right click for
+On Android, the app is always full screen and keeps the screen on while it is
+shown. Touch and hold for the connection. If the wifi has no internet, a phone
+with mobile data may not use it until you tell it to stay connected.
+
+App for Windows and macOS: `F` or a double click for full screen, `Esc` for a window, right click for
 the display, the connection and Quit. With a second display it starts full
 screen there.
 
@@ -93,6 +99,16 @@ puts `TangoProjector.app`, for Intel and Apple silicon, in
 `macos_tangoprojector/build/`. It is not notarised: on another Mac, macOS blocks
 the first start until it is allowed in System Settings > Privacy & Security.
 macOS 15 and later also asks to allow the local network.
+
+The Android app needs the Android SDK, its folder in `ANDROID_HOME`, and Java 17
+or later:
+
+    cd android_tangoprojector
+    ./gradlew test assembleRelease
+
+puts `TangoProjector-release.apk` in `build/outputs/apk/release/`. It is signed
+with the debug key of the computer that built it: Android asks to allow the
+installation, and an APK from another computer does not update it.
 
 ## Writing another screen
 

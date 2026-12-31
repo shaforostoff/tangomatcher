@@ -1,0 +1,55 @@
+// Tango Projector for Android 7 and later. Only the platform's own classes, no
+// libraries, to keep the APK tiny.
+//
+//   ./gradlew assembleRelease   build/outputs/apk/release/TangoProjector-release.apk
+//   ./gradlew test
+
+plugins {
+    id 'com.android.application' version '9.3.1'
+}
+
+android {
+    namespace 'ua.net.program.tangoprojector'
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 24
+        // shortcut: from 37 on the local network needs a runtime permission
+        // (ACCESS_LOCAL_NETWORK), ask for it when Google Play requires 37
+        targetSdk 36
+        versionCode 1
+        versionName "0.2.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // This computer's debug key: enough to install it by hand, not for a store.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    // A list of the libraries for Google Play; there are none.
+    dependenciesInfo {
+        includeInApk false
+    }
+}
+
+// The plugin adds it even without Kotlin sources, and its metadata was a third
+// of the APK. Not from lint's own classpaths, which need it.
+configurations.matching {
+    it.name.endsWith('CompileClasspath') || it.name.endsWith('RuntimeClasspath')
+}.configureEach {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib'
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
