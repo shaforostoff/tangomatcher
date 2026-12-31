@@ -80,6 +80,7 @@ static void test_genres()
 		{ "Tango", "T" }, { "tango canci\xC3\xB3n", "T" }, { "Vals", "V" }, { "VALS CRIOLLO", "V" }, { "Waltz", "V" },
 		{ "Milonga", "M" }, { "Milonga candombe", "M" }, { "Candombe", "M" }, { "Nueva Danza", "M" },
 		{ "nueva-danza", "M" }, { "milonga tangueada", "M" },
+		{ "tango milonga", "M" }, { "Tango Vals", "V" }, { "Tango Waltz", "V" },
 		{ "Cortina", "" }, { "Rock", "" }, { "", "" },
 	};
 	for (const auto & c : cases)

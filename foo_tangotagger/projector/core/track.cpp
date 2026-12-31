@@ -84,9 +84,9 @@ namespace tangoprojector
 	char genre_letter(const std::string & genre)
 	{
 		const std::string g = fold_key(genre);
-		if (contains(g, "tango")) return 'T';
 		if (contains(g, "vals") || contains(g, "waltz")) return 'V';
 		if (contains(g, "milong") || contains(g, "candomb") || contains(g, "nuevadanza")) return 'M';
+		if (contains(g, "tango")) return 'T';   // last, for "tango milonga"
 		return 0;
 	}
 

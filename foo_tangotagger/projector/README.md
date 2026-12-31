@@ -35,9 +35,9 @@ screen there.
 
 | GENRE has | |
 |---|---|
-| tango | T |
 | vals, waltz | V |
 | milonga, candombe, nueva danza | M |
+| tango, without any of these | T |
 | anything else | cortina: the last orchestra stays on |
 
 A new tanda starts after a cortina, or when the letter changes without one. A
