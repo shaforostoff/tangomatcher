@@ -51,7 +51,7 @@ with ALBUM ARTIST and CANTOR.
 
 ## Pictures
 
-`images/<orchestra>.jpg`, `.png` or `.webp`, and `default.jpg` for the others.
+`images/<orchestra>.jpg`, `.png` or `.webp`, and `default` for the others.
 Windows before 10 cannot show WebP. Accents, case, "y su
 Orquesta Tipica" and a letter off do not matter, and the surname is enough. They
 go into the component when it is built, or stay in a folder:

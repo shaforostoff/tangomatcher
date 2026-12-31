@@ -345,7 +345,7 @@ set(TANGOPROJECTOR_PICTURES AUTO CACHE STRING
     "Orchestra pictures: EMBEDDED in the component, read from a FOLDER at run time, or AUTO: embedded if there are any, but not in a public domain build")
 set_property(CACHE TANGOPROJECTOR_PICTURES PROPERTY STRINGS AUTO EMBEDDED FOLDER)
 set(TANGOPROJECTOR_PICTURES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/projector/images"
-    CACHE PATH "The pictures to embed: <orchestra>.jpg, default.jpg")
+    CACHE PATH "The pictures to embed: <orchestra> or default, .jpg, .png or .webp")
 if(NOT TANGOPROJECTOR_PICTURES MATCHES "^(AUTO|EMBEDDED|FOLDER)$")
     message(FATAL_ERROR "TANGOPROJECTOR_PICTURES must be AUTO, EMBEDDED or FOLDER, not ${TANGOPROJECTOR_PICTURES}")
 endif()
