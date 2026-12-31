@@ -112,7 +112,8 @@ if(FOO_TANGOTAGGER_PROJECTOR)
     target_compile_definitions(foo_tangotagger PRIVATE FOO_TANGOTAGGER_PROJECTOR=1)
 
     file(GLOB _pictures CONFIGURE_DEPENDS
-         "${TANGOPROJECTOR_PICTURES_DIR}/*.jpg" "${TANGOPROJECTOR_PICTURES_DIR}/*.jpeg" "${TANGOPROJECTOR_PICTURES_DIR}/*.png")
+         "${TANGOPROJECTOR_PICTURES_DIR}/*.jpg" "${TANGOPROJECTOR_PICTURES_DIR}/*.jpeg" "${TANGOPROJECTOR_PICTURES_DIR}/*.png"
+         "${TANGOPROJECTOR_PICTURES_DIR}/*.webp")
     set(_mode "${TANGOPROJECTOR_PICTURES}")
     if(_mode STREQUAL "AUTO")
         # Nobody has checked who owns the pictures, so not in a build to publish.
