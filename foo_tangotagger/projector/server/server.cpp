@@ -128,7 +128,9 @@ namespace tangoprojector
 		{
 			for (socket_t * s : { &listener, &discovery, &wake })
 				if (*s != no_socket) { close_socket(*s); *s = no_socket; }
-			for (client & c : clients) close_socket(c.s);
+			// A connection that is still closing would keep start() from having the
+			// port again, as it is exclusive on Windows. The screens reconnect.
+			for (client & c : clients) { reset_on_close(c.s); close_socket(c.s); }
 			clients.clear();
 		}
 

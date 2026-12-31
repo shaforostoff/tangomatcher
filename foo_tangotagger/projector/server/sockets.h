@@ -64,6 +64,14 @@ namespace tangoprojector
 #endif
 	}
 
+	//! Closing it then drops the connection at once, with anything unsent.
+	inline void reset_on_close(socket_t s)
+	{
+		linger l{};
+		l.l_onoff = 1;
+		::setsockopt(s, SOL_SOCKET, SO_LINGER, reinterpret_cast<const char *>(&l), sizeof l);
+	}
+
 	//! `address` in host byte order.
 	inline sockaddr_in make_address(std::uint32_t address, unsigned short port)
 	{
