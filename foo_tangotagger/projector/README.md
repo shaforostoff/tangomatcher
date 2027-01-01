@@ -24,7 +24,8 @@ On an iPad, *Add to Home Screen* opens the page without Safari's bars. Set
 Auto-Lock to *Never*, as a page without HTTPS cannot keep the screen on.
 
 On Android, the app is always full screen and keeps the screen on while it is
-shown. Touch and hold for the connection. If the wifi has no internet, a phone
+shown. Held sideways, it puts the text right of the picture or the lyrics, or left
+of them with **Text on top**. Touch and hold for the connection. If the wifi has no internet, a phone
 with mobile data may not use it until you tell it to stay connected.
 
 App for Windows and macOS: `F` or a double click for full screen, `Esc` for a window, right click for
